@@ -1,0 +1,123 @@
+
+.login-page {
+  width: 100%;
+  min-height: 850px;
+  padding: 100px 20px 120px;
+  background-color: #F7F3ED;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 650px;
+  text-align: center;
+}
+
+.login-container h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 48px;
+  font-weight: 500;
+  margin-bottom: 0;
+}
+
+.login-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;
+  margin-bottom: 26px;
+}
+
+.login-form {
+  background-color: #D9D9D9;
+  padding: 65px 38px 30px;
+  text-align: left;
+}
+
+.form-group {
+  margin-bottom: 55px;
+}
+
+.form-group label {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+.form-group input {
+  width: 100%;
+  height: 40px;
+  padding: 8px 12px;
+  background-color: #F7F3ED;
+  border: none;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+}
+
+.login-button {
+  width: 100%;
+  height: 45px;
+  background-color: #252525;
+  color: #F7F3ED;
+  border: 1px solid #252525;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.login-button:hover {
+  background-color: transparent;
+  color: #252525;
+}
+
+.login-toggle {
+  margin-top: 22px;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 17px;
+}
+
+.login-toggle button {
+  margin-left: 6px;
+  background: none;
+  border: none;
+  color: #252525;
+  font-family: 'Inter', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .login-page {
+    min-height: 700px;
+    padding: 65px 20px;
+  }
+
+  .login-container h1 {
+    font-size: 38px;
+  }
+
+  .login-subtitle {
+    font-size: 15px;
+  }
+
+  .login-form {
+    padding: 40px 22px 25px;
+  }
+
+  .form-group {
+    margin-bottom: 35px;
+  }
+
+  .login-toggle {
+    font-size: 14px;
+  }
+
+  .login-toggle button {
+    font-size: 14px;
+  }
+}

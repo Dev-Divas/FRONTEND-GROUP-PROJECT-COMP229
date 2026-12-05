@@ -1,0 +1,94 @@
+
+.my-account-page {
+  width: 100%;
+  min-height: 850px;
+  padding: 65px 4.2% 100px;
+  background-color: #F7F3ED;
+}
+
+.account-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 100px;
+}
+
+.account-header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  font-style: italic;
+  font-weight: 500;
+  color: #252525;
+}
+
+.account-header p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  margin-top: 8px;
+}
+
+.add-product-button {
+  padding: 14px 22px;
+  background-color: #252525;
+  color: #F7F3ED;
+  border: 1px solid #252525;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.add-product-button:hover {
+  background-color: transparent;
+  color: #252525;
+}
+
+.my-orders-section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  font-weight: 500;
+  color: #252525;
+  margin-bottom: 25px;
+}
+
+.orders-empty {
+  padding: 35px;
+  border-top: 1px solid #D8CFC5;
+  border-bottom: 1px solid #D8CFC5;
+  text-align: center;
+}
+
+.orders-empty p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  color: #68635D;
+  margin-bottom: 15px;
+}
+
+.orders-empty a {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  color: #252525;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .my-account-page {
+    padding: 45px 6% 70px;
+  }
+
+  .account-header {
+    align-items: flex-start;
+    gap: 25px;
+    flex-direction: column;
+    margin-bottom: 65px;
+  }
+
+  .account-header h1 {
+    font-size: 34px;
+  }
+
+  .my-orders-section h2 {
+    font-size: 26px;
+  }
+}
