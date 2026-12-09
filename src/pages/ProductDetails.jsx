@@ -5,14 +5,23 @@ function ProductDetails() {
   const params = new URLSearchParams(window.location.search);
 
   const product = {
+    id: params.get('productId'),
     brand: params.get('brand') || 'Hermès',
     name: params.get('name') || 'Hermes Kelly 28 Lizard Rouge Leather Sellier Handbag 1980s',
-    price: params.get('price') || '16.000,00 CAD',
+    price: params.get('price') || '16000',
     image: params.get('image') || '/images/bag-hermes.png',
     description: params.get('name') || 'Hermes Kelly 28 Lizard Rouge Leather Sellier Handbag 1980s'
   };
 
-  const checkoutUrl = `/checkout?brand=${encodeURIComponent(product.brand)}&name=${encodeURIComponent(product.name)}&price=${encodeURIComponent(product.price)}&image=${encodeURIComponent(product.image)}`;
+  const checkoutParams = new URLSearchParams({
+    productId: product.id || '',
+    brand: product.brand,
+    name: product.name,
+    price: product.price,
+    image: product.image
+  });
+
+  const checkoutUrl = `/checkout?${checkoutParams.toString()}`;
 
   return (
     <main className="product-details-page">
@@ -28,7 +37,7 @@ function ProductDetails() {
           <h2>{product.name}</h2>
 
           <p className="product-details-price">
-            ${product.price}
+            ${product.price} CAD
           </p>
 
           <a href={checkoutUrl} className="buy-now-button">

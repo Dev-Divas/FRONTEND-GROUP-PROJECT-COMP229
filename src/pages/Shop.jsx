@@ -1,65 +1,6 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './Shop.css';
-
-const products = [
-  {
-    brand: 'Miu Miu',
-    name: 'Miu Miu Cotton fleece zipper jacket',
-    price: '3.700,00 CAD',
-    image: '/images/jacket-miumiu.png',
-    category: 'Clothing'
-  },
-  {
-    brand: 'Gucci',
-    name: 'Gucci Shield Wrap Metal Arms Rimless Sunglasses',
-    price: '270,00 CAD',
-    image: '/images/sunglasses-gucci.png',
-    category: 'Accessories'
-  },
-  {
-    brand: 'René Caovilla',
-    name: 'Pink René Caovilla pointed-toe slingback heels',
-    price: '450,00 CAD',
-    image: '/images/shoes-renecaovilla.png',
-    category: 'Shoes'
-  },
-  {
-    brand: 'Claudie Pierlot',
-    name: 'Claudie Pierlot Chocolate-coloured Swing trainers',
-    price: '370,00 CAD',
-    image: '/images/shoes-claudiepierlot.png',
-    category: 'Shoes'
-  },
-  {
-    brand: 'Fendi',
-    name: 'Fendi Beige/White Woven Leather Trim Zucca Raffia Baguette',
-    price: '2.890,00 CAD',
-    image: '/images/bag-fendibaguette.png',
-    category: 'Bags'
-  },
-  {
-    brand: 'Hermès',
-    name: 'Hermes Kelly 28 Lizard Rouge Leather Sellier Handbag 1980s',
-    price: '16.000,00 CAD',
-    image: '/images/bag-hermes.png',
-    category: 'Bags'
-  },
-  {
-    brand: 'Chanel',
-    name: 'Chanel White Quilted Calfskin Medium Hobo Shoulder Bag',
-    price: '2.750,00 CAD',
-    image: '/images/bag-chanel.png',
-    category: 'Bags'
-  },
-  {
-    brand: 'Bottega Veneta',
-    name: 'Bottega Veneta Small Ciao Ciao Top Handle Two Way',
-    price: '3.200,00 CAD',
-    image: '/images/bag-bottegaveneta.png',
-    category: 'Bags'
-  }
-];
 
 const categories = [
   'All Products',
@@ -77,6 +18,32 @@ function Shop() {
   const [selectedCategory, setSelectedCategory] = useState(
     categories.includes(initialCategory) ? initialCategory : 'All Products'
   );
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        const response = await fetch('http://localhost:3000/api/products');
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error('Could not load products.');
+        }
+
+        setProducts(result.data);
+      } catch (error) {
+        console.log(error);
+        setError('Unable to load products. Please try again.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProducts();
+  }, []);
 
   const filteredProducts = selectedCategory === 'All Products'
     ? products
@@ -107,25 +74,38 @@ function Shop() {
           ))}
         </nav>
 
-        <div className="shop-products">
-          {filteredProducts.map((product) => (
-            <a
-              href={`/product-details?brand=${encodeURIComponent(product.brand)}&name=${encodeURIComponent(product.name)}&price=${encodeURIComponent(product.price)}&image=${encodeURIComponent(product.image)}&category=${encodeURIComponent(product.category)}`}
-              className="shop-product-card"
-              key={product.brand}
-            >
-              <div className="shop-product-image">
-                <img src={product.image} alt={product.name} />
-              </div>
+        {loading && <p>Loading products...</p>}
 
-              <div className="shop-product-info">
-                <h2>{product.brand}</h2>
-                <p>{product.name}</p>
-                <span>{product.price}</span>
-              </div>
-            </a>
-          ))}
-        </div>
+        {error && <p>{error}</p>}
+
+        {!loading && !error && (
+          <div className="shop-products">
+            {filteredProducts.map((product) => (
+              <a
+                href={`/product-details?productId=${encodeURIComponent(product._id)}&brand=${encodeURIComponent(product.brand)}&name=${encodeURIComponent(product.title)}&price=${encodeURIComponent(product.price)}&image=${encodeURIComponent(product.image)}&category=${encodeURIComponent(product.category)}`}
+                className="shop-product-card"
+                key={product._id}
+              >
+                <div className="shop-product-image">
+                  <img src={product.image} alt={product.title} />
+                </div>
+
+                <div className="shop-product-info">
+                  <h2>{product.brand}</h2>
+                  <p>{product.title}</p>
+                  <span>{Number(product.price).toLocaleString('en-CA', {
+                    style: 'currency',
+                    currency: 'CAD'
+                  })}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
+
+        {!loading && !error && filteredProducts.length === 0 && (
+          <p>No products found in this category.</p>
+        )}
       </section>
     </main>
   );
