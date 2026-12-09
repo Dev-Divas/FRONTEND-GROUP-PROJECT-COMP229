@@ -21,7 +21,6 @@ const emptyPayment = {
 };
 
 function Checkout() {
-<<<<<<< Updated upstream
   const [product, setProduct] = useState(null);
   const [shipping, setShipping] = useState(emptyShipping);
   const [payment, setPayment] = useState(emptyPayment);
@@ -32,12 +31,9 @@ function Checkout() {
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderId, setOrderId] = useState('');
 
-=======
->>>>>>> Stashed changes
   const params = new URLSearchParams(window.location.search);
   const productId = params.get('productId') || params.get('id');
 
-<<<<<<< Updated upstream
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -71,109 +67,6 @@ function Checkout() {
       [name]: value
     }));
   };
-=======
-  const productId = params.get('id');
-
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [orderPlaced, setOrderPlaced] = useState(false);
-  const [error, setError] = useState('');
-
-  const [shippingInformation, setShippingInformation] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    street: '',
-    city: '',
-    postalCode: ''
-  });
-
-  // Retrieve the selected product from MongoDB.
-  useEffect(() => {
-    async function getProduct() {
-      try {
-        const response = await fetch(
-          `http://localhost:3000/api/products/${productId}`
-        );
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-          throw new Error('Unable to retrieve product.');
-        }
-
-        setProduct(result.data);
-
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    if (productId) {
-      getProduct();
-    } else {
-      setError('Product ID is missing.');
-      setLoading(false);
-    }
-  }, [productId]);
-
-  // Update shipping information when the user types.
-  function handleChange(event) {
-    setShippingInformation({
-      ...shippingInformation,
-      [event.target.name]: event.target.value
-    });
-  }
-
-  // Create an order in MongoDB.
-  async function handlePlaceOrder() {
-    try {
-      setError('');
-
-      const token = localStorage.getItem('token');
-
-      if (!token) {
-        throw new Error('Please log in before placing an order.');
-      }
-
-      const response = await fetch(
-        'http://localhost:3000/api/orders',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            productId,
-            shippingInformation
-          })
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Unable to place order.');
-      }
-
-      setOrderPlaced(true);
-
-    } catch (error) {
-      setError(error.message);
-    }
-  }
-
-  if (loading) {
-    return <main className="checkout-page">Loading product...</main>;
-  }
-
-  if (error && !product) {
-    return <main className="checkout-page">{error}</main>;
-  }
->>>>>>> Stashed changes
 
   const handlePaymentChange = (event) => {
     const { name, value } = event.target;
@@ -282,7 +175,6 @@ function Checkout() {
       <form onSubmit={handleSubmit}>
         <div className="checkout-container">
 
-<<<<<<< Updated upstream
           {/* Shipping Information */}
           <section className="shipping-section">
             <h2>Shipping Information</h2>
@@ -350,32 +242,10 @@ function Checkout() {
                 value={payment.cardholderName}
                 onChange={handlePaymentChange}
                 autoComplete="off"
-=======
-        {/* Shipping information */}
-        <section className="shipping-section">
-          <h2>Shipping Information</h2>
-
-          {[
-            { label: 'Full Name', name: 'fullName' },
-            { label: 'Email', name: 'email' },
-            { label: 'Phone', name: 'phone' },
-            { label: 'Street', name: 'street' },
-            { label: 'City', name: 'city' },
-            { label: 'Postal Code', name: 'postalCode' }
-          ].map((field) => (
-            <div className="checkout-field" key={field.name}>
-              <label>{field.label}</label>
-              <input
-                type="text"
-                name={field.name}
-                value={shippingInformation[field.name]}
-                onChange={handleChange}
->>>>>>> Stashed changes
                 required
               />
             </div>
 
-<<<<<<< Updated upstream
             <div className="checkout-field">
               <label htmlFor="cardNumber">Card Number</label>
 
@@ -400,29 +270,11 @@ function Checkout() {
                 required
               />
             </div>
-=======
-        {/* Order summary */}
-        <section className="order-summary">
-          <h2>Order Summary</h2>
-
-          {product.image && (
-            <img src={product.image} alt={product.title} />
-          )}
-
-          <p>{product.brand}</p>
-          <p>{product.title}</p>
-          <p>${product.price.toFixed(2)}</p>
-          <p>Shipping: Free</p>
-
-          <strong>Total: ${product.price.toFixed(2)}</strong>
-        </section>
->>>>>>> Stashed changes
 
             <div className="payment-card-grid">
               <div className="checkout-field">
                 <label htmlFor="expiryDate">Expiry Date</label>
 
-<<<<<<< Updated upstream
                 <input
                   id="expiryDate"
                   name="expiryDate"
@@ -493,17 +345,6 @@ function Checkout() {
           {saving ? 'PROCESSING...' : 'PLACE ORDER'}
         </button>
       </form>
-=======
-      {error && <p className="checkout-error">{error}</p>}
-
-      <button
-        className="place-order-button"
-        type="button"
-        onClick={handlePlaceOrder}
-      >
-        PLACE ORDER
-      </button>
->>>>>>> Stashed changes
     </main>
   );
 }
