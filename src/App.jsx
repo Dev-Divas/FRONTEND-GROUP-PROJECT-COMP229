@@ -31,7 +31,7 @@ function App() {
       ) : currentPath === '/checkout' ? (
         <ProtectedRoute><Checkout /></ProtectedRoute>       
       ) : currentPath === '/manage-products' ? (
-        <ProtectedRoute adminOnly><ManageProducts /></ProtectedRoute> 
+        <ProtectedRoute><ManageProducts /></ProtectedRoute> 
       ) : (
         <Home />
       )}

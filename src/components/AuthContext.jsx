@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
       if (!r.ok) throw new Error(d.message || 'Unauthorized');
       return d;
     });
-    setUser(data);         
+    setUser(data);
     return data;
   };
 
@@ -70,9 +70,10 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem('refetch_token');
     setToken(null);
     setUser(null);
+    window.location.href = '/';
   };
 
   const updateProfile = async (payload) => {
@@ -87,7 +88,9 @@ export function AuthProvider({ children }) {
     token, user, loading,
     login, register, logout, updateProfile, apiFetch,
     isAuthenticated: !!token,
-    isAdmin: user?.role === 'admin' || user?.role === 'seller',
+    isSeller: user?.role === 'seller',
+    isAdmin: user?.role === 'admin',
+    canManageProducts: user?.role === 'seller' || user?.role === 'admin',
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

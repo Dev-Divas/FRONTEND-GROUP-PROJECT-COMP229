@@ -15,7 +15,7 @@ function Login() {
     if (password.length < 6) return setError('Password must be at least 6 characters.');
     try {
       await login(email, password);
-      window.location.href = '/my-account';        // ← 原生跳转
+      window.location.href = '/my-account';       
     } catch (err) {
       setError(err.message);
     }
