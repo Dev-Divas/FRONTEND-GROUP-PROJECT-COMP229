@@ -9,7 +9,7 @@ import Register from './pages/Register';
 import MyAccount from './pages/MyAccount';
 import Checkout from './pages/Checkout';
 import ManageProducts from './pages/ManageProducts';
-import ProtectedRoute, { Redirect } from './components/ProtectedRoute';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   const currentPath = window.location.pathname;
@@ -24,14 +24,14 @@ function App() {
         <ProductDetails />
       ) : currentPath === '/login' ? (
         <Login />
-      ) : currentPath === '/register' ? (
-        <Register />
+       ) : currentPath === '/register' ? (
+        <Register />                        
       ) : currentPath === '/my-account' ? (
-        <MyAccount />
+        <ProtectedRoute><MyAccount /></ProtectedRoute>      
       ) : currentPath === '/checkout' ? (
-        <Checkout />
+        <ProtectedRoute><Checkout /></ProtectedRoute>       
       ) : currentPath === '/manage-products' ? (
-        <ManageProducts />
+        <ProtectedRoute adminOnly><ManageProducts /></ProtectedRoute> 
       ) : (
         <Home />
       )}

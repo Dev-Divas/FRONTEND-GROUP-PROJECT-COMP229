@@ -1,23 +1,20 @@
-import { useEffect } from 'react';
-import { useAuth } from '../components/AuthContext';
+import { useContext } from 'react';
+import { useAuth } from './AuthContext';
 
 export default function ProtectedRoute({ children, adminOnly = false }) {
-  const { token, user, loading } = useAuth();
+  const { token, user, loading } = useAuth(); 
 
-  if (loading) return null;                                   // 不塞任何 loading UI，视觉零侵入
+  if (loading) return <p style={{ padding: 20 }}>Loading...</p>;
 
   if (!token) {
-    window.location.href = '/login';                          // ← 原生跳转，不用 Navigate
+    window.location.href = '/login';
     return null;
   }
-  if (adminOnly && user?.role !== 'admin' && user?.role !== 'seller') {
+
+  if (adminOnly && user?.role !== 'admin') {
     window.location.href = '/';
     return null;
   }
-  return children;
-}
 
-export function Redirect({ to }) {
-  useEffect(() => { window.location.replace(to); }, [to]);
-  return null;
+  return <>{children}</>;
 }
