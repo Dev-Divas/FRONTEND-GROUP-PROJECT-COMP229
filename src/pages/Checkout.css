@@ -1,0 +1,142 @@
+
+.checkout-page {
+  background-color: #F7F3ED;
+  color: #252525;
+  padding: 55px 4.2%;
+  min-height: 70vh;
+}
+
+.checkout-page > h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  font-weight: 400;
+  margin-bottom: 5px;
+}
+
+.checkout-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  margin-bottom: 45px;
+  color: #68635D;
+}
+
+.checkout-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12%;
+  row-gap: 65px;
+}
+
+.checkout-container h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  font-weight: 400;
+  margin-bottom: 22px;
+}
+
+.checkout-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 17px;
+}
+
+.checkout-field label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  margin-bottom: 7px;
+}
+
+.checkout-field input {
+  width: 100%;
+  height: 36px;
+  padding: 8px 10px;
+  border: 1px solid #D9D9D9;
+  background-color: transparent;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  outline: none;
+}
+
+.checkout-field input:focus {
+  border-color: #252525;
+}
+
+.order-summary img {
+  width: 230px;
+  height: 230px;
+  object-fit: cover;
+  margin-bottom: 18px;
+}
+
+.order-summary p {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.order-summary strong {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  margin-top: 18px;
+}
+
+.payment-section {
+  grid-column: 1;
+}
+
+.place-order-button {
+  display: block;
+  width: 60%;
+  height: 45px;
+  margin: 55px auto 0;
+  background-color: #252525;
+  color: #F7F3ED;
+  border: 1px solid #252525;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.place-order-button:hover {
+  background-color: transparent;
+  color: #252525;
+}
+
+.purchase-success {
+  text-align: center;
+  padding: 120px 20px;
+}
+
+.purchase-success h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  margin-bottom: 20px;
+}
+
+.purchase-success p {
+  font-family: 'Inter', sans-serif;
+  margin-bottom: 25px;
+}
+
+.purchase-success a {
+  color: #252525;
+  text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+  .checkout-container {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .payment-section {
+    grid-column: auto;
+  }
+
+  .place-order-button {
+    width: 100%;
+  }
+}

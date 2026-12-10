@@ -1,0 +1,41 @@
+.footer {
+  width: 100%;
+  margin: 0;
+  padding: 18px 5% 8px;
+  background-color: #242424;
+  color: #F7F3ED;
+  box-sizing: border-box;
+}
+
+.footer h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  font-weight: 400;
+  margin-bottom: 24px;
+}
+
+.footer-tagline {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  margin-bottom: 25px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 80px;
+  padding: 25px 0 35px;
+  border-top: 1px solid #514E4A;
+  border-bottom: 1px solid #514E4A;
+}
+
+.footer-links a {
+  color: #F7F3ED;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+}
+
+.footer-copyright {
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+}

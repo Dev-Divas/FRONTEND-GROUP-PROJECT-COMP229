@@ -1,0 +1,82 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #F7F3ED;
+  color: #252525;
+  font-family: 'Inter', sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+a {
+  text-decoration: none;
+}
+
+.sell-section {
+  max-width: 1174px;
+  min-height: 294px;
+  margin: 0 auto;
+  padding: 18px 50px;
+  background-color: #F7F3ED;
+}
+
+.sell-section h1 {
+  font-size: 30px;
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+
+.sell-section p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  margin-bottom: 30px;
+}
+
+.sell-section button {
+  background-color: #242424;
+  color: white;
+  border: none;
+  padding: 12px 35px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+
+
+.sell-section {
+  max-width: 1174px;
+  min-height: 294px;
+  margin: 0 auto;
+  padding: 18px 50px;
+  background-color: #F7F3ED;
+}
+
+.sell-section h1 {
+  font-size: 30px;
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+
+.sell-section p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  margin-bottom: 30px;
+}
+
+.sell-section button {
+  background-color: #242424;
+  color: white;
+  border: none;
+  padding: 12px 35px;
+  font-size: 14px;
+  cursor: pointer;
+}

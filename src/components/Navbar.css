@@ -1,0 +1,55 @@
+
+.navbar {
+  font-family: 'Cormorant Garamond', serif;  
+  height: 110px;
+  padding: 0 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #F7F3ED;
+  border-bottom: 1px solid #D8CFC5;
+}
+
+.navbar-logo img {
+  width: 100px;
+  height: auto;
+  display: block;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.navbar-links a {
+  color: #1F1F1F;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.navbar-dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 150px;
+  padding: 12px;
+  background-color: #F7F3ED;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  z-index: 10;
+}
+
+.dropdown-menu a {
+  display: block;
+  padding: 10px;
+}
+
+.navbar-dropdown:hover .dropdown-menu {
+  display: block;
+}

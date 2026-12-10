@@ -1,0 +1,234 @@
+.home {
+  background-color: #F7F3ED;
+}
+
+/* HERO SECTION */
+
+.hero {
+  min-height: 500px;
+  padding: 55px 60px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 40px;
+}
+
+.hero-content {
+  padding-top: 25px;
+}
+
+.hero-content h1 {
+  font-size: 42px;
+  line-height: 1.15;
+  font-weight: 400;
+  margin-bottom: 22px;
+}
+
+.hero-content h1 em {
+  font-weight: 500;
+}
+
+.hero-content p {
+  color: #68635D;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 40px;
+}
+
+.hero-button {
+  display: inline-block;
+  background-color: #242424;
+  color: #FFFFFF;
+  padding: 14px 22px;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.hero-image {
+  display: flex;
+  justify-content: center;
+}
+
+.hero-image img {
+  width: 280px;
+  height: 376px;
+  object-fit: cover;
+}
+
+/* SHOP BY CATEGORY */
+
+.categories-section {
+  padding: 30px 60px 70px;
+  background-color: #F7F3ED;
+}
+
+.categories-section h2 {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 400;
+  margin-bottom: 45px;
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: #252525;
+}
+
+.category-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.category-card span {
+  margin-top: 12px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 25px;
+  font-weight: 500;
+  color: #252525;
+  text-align: center;
+}
+
+/* FEATURED FINDS */
+
+.featured-section {
+  padding: 30px 60px 80px;
+  background-color: #F7F3ED;
+}
+
+.featured-section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 400;
+  margin-bottom: 35px;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: #252525;
+}
+
+.product-image {
+  width: 100%;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-info h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+.product-info p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  line-height: 1.3;
+  margin-bottom: 15px;
+}
+
+.product-info span {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  color: #252525;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 40px 25px;
+  }
+
+  .hero-content {
+    padding-top: 0;
+  }
+
+  .hero-image img {
+    width: 100%;
+    max-width: 350px;
+    height: auto;
+  }
+
+  .categories-section,
+  .featured-section {
+    padding: 30px 25px 50px;
+  }
+
+  .categories-grid,
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px 20px;
+  }
+
+  .product-image {
+    height: 180px;
+  }
+}
+
+
+/* START SELLING */
+
+.sell-section {
+  padding: 45px 60px 55px;
+  background-color: #F7F3ED;
+}
+
+.sell-section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+
+.sell-section p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  line-height: 1.4;
+  margin-bottom: 25px;
+}
+
+.sell-button {
+  display: inline-block;
+  background-color: #242424;
+  color: #FFFFFF;
+  padding: 13px 28px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+@media (max-width: 768px) {
+  .sell-section {
+    padding: 35px 25px 45px;
+  }
+}
