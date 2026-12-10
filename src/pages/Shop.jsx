@@ -27,11 +27,16 @@ function Shop() {
     async function fetchProducts() {
       try {
         const response = await fetch('http://localhost:3000/api/products');
-        const result = await response.json();
 
-        if (!response.ok || !result.success) {
-          throw new Error('Could not load products.');
-        }
+if (!response.ok) {
+  throw new Error('Could not load products.');
+}
+
+const result = await response.json();
+
+if (!result.success) {
+  throw new Error('Could not load products.');
+}
 
         setProducts(result.data);
       } catch (error) {

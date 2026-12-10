@@ -31,9 +31,10 @@ function ManageProducts() {
   const [message, setMessage] = useState('');
 
   // Retrieves the JWT token from browser storage.
-  const getToken = () => {
-    return localStorage.getItem('token');
-  };
+// Retrieves the JWT token from browser storage.
+const getToken = () => {
+    return localStorage.getItem('refetch_token');
+};
 
   // Retrieves products belonging to the logged-in seller.
   const fetchMyProducts = async () => {

@@ -1,5 +1,6 @@
 
 import { useState, useEffect } from 'react';
+import { useAuth } from '../components/AuthContext';
 import './Checkout.css';
 
 const API_URL = 'http://localhost:3000/api';
@@ -21,6 +22,8 @@ const emptyPayment = {
 };
 
 function Checkout() {
+  const { token, isAuthenticated, loading: authLoading } = useAuth();
+
   const [product, setProduct] = useState(null);
   const [shipping, setShipping] = useState(emptyShipping);
   const [payment, setPayment] = useState(emptyPayment);
@@ -34,14 +37,20 @@ function Checkout() {
   const params = new URLSearchParams(window.location.search);
   const productId = params.get('productId') || params.get('id');
 
+  // Retrieve the selected product from MongoDB.
   useEffect(() => {
+    if (authLoading) return;
+
     const fetchProduct = async () => {
       try {
         if (!productId) {
           throw new Error('Product ID is missing.');
         }
 
-        const response = await fetch(`${API_URL}/products/${productId}`);
+        const response = await fetch(
+          `${API_URL}/products/${productId}`
+        );
+
         const result = await response.json();
 
         if (!response.ok) {
@@ -49,6 +58,7 @@ function Checkout() {
         }
 
         setProduct(result.data);
+
       } catch (err) {
         setError(err.message);
       } finally {
@@ -57,8 +67,9 @@ function Checkout() {
     };
 
     fetchProduct();
-  }, [productId]);
+  }, [productId, authLoading]);
 
+  // Update shipping information.
   const handleShippingChange = (event) => {
     const { name, value } = event.target;
 
@@ -68,6 +79,7 @@ function Checkout() {
     }));
   };
 
+  // Update payment information.
   const handlePaymentChange = (event) => {
     const { name, value } = event.target;
 
@@ -77,6 +89,7 @@ function Checkout() {
     }));
   };
 
+  // Submit order to the backend.
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -84,22 +97,12 @@ function Checkout() {
       setSaving(true);
       setError('');
 
-      const token = localStorage.getItem('refetch_token');
-
-      if (!token) {
-        throw new Error('Please log in before placing your order.');
+      if (!isAuthenticated || !token) {
+        throw new Error('Please log in before placing an order.');
       }
 
       if (!productId || !product) {
         throw new Error('Product information is missing.');
-      }
-
-      // Demo payment validation only.
-      // Card details are not sent to the backend.
-      const cardNumber = payment.cardNumber.replace(/\s/g, '');
-
-      if (cardNumber.length < 13 || cardNumber.length > 19) {
-        throw new Error('Please enter a valid demo card number.');
       }
 
       const response = await fetch(`${API_URL}/orders`, {
@@ -123,15 +126,40 @@ function Checkout() {
       setOrderId(result.data._id);
       setOrderPlaced(true);
 
-      // Clear demo payment details after the order.
-      setPayment(emptyPayment);
-
     } catch (err) {
       setError(err.message);
     } finally {
       setSaving(false);
     }
   };
+
+  // Wait for authentication check.
+  if (authLoading) {
+    return (
+      <main className="checkout-page">
+        <h1>Checking your account...</h1>
+      </main>
+    );
+  }
+
+  // Block anonymous visitors.
+  if (!isAuthenticated) {
+    return (
+      <main className="checkout-page">
+        <div className="purchase-success">
+          <h1>Login Required</h1>
+
+          <p>
+            Please log in or create an account before purchasing
+            a product from REFETCH.
+          </p>
+
+          <a href="/login">LOGIN</a>
+
+        </div>
+      </main>
+    );
+  }
 
   if (loading) {
     return (
@@ -150,14 +178,19 @@ function Checkout() {
     );
   }
 
+  // Successful order confirmation.
   if (orderPlaced) {
     return (
       <main className="checkout-page">
         <div className="purchase-success">
           <h1>Purchase completed successfully!</h1>
+
           <p>Thank you for shopping with REFETCH.</p>
+
           <p>Your order ID: {orderId}</p>
+
           <p>Your order status: Pending</p>
+
           <a href="/shop">Continue Shopping</a>
         </div>
       </main>
@@ -175,7 +208,7 @@ function Checkout() {
       <form onSubmit={handleSubmit}>
         <div className="checkout-container">
 
-          {/* Shipping Information */}
+          {/* Shipping information */}
           <section className="shipping-section">
             <h2>Shipping Information</h2>
 
@@ -202,7 +235,7 @@ function Checkout() {
             ))}
           </section>
 
-          {/* Order Summary */}
+          {/* Order summary */}
           <section className="order-summary">
             <h2>Order Summary</h2>
 
@@ -224,113 +257,77 @@ function Checkout() {
             </strong>
           </section>
 
-          {/* Payment Method */}
+          {/* Demo payment */}
           <section className="payment-section">
             <h2>Payment Method</h2>
 
-            <p className="payment-description">
+            <p>
+              Enter demo payment information to complete your order.
+              No real payment will be processed.
             </p>
 
             <div className="checkout-field">
               <label htmlFor="cardholderName">Cardholder Name</label>
-
               <input
                 id="cardholderName"
                 name="cardholderName"
                 type="text"
-                placeholder="Name on card"
                 value={payment.cardholderName}
                 onChange={handlePaymentChange}
-                autoComplete="off"
                 required
               />
             </div>
 
             <div className="checkout-field">
               <label htmlFor="cardNumber">Card Number</label>
-
               <input
                 id="cardNumber"
                 name="cardNumber"
                 type="text"
+                inputMode="numeric"
+                maxLength="19"
                 placeholder="1234 5678 9012 3456"
                 value={payment.cardNumber}
-                onChange={(event) => {
-                  const value = event.target.value
-                    .replace(/\D/g, '')
-                    .slice(0, 19);
-
-                  setPayment((previous) => ({
-                    ...previous,
-                    cardNumber: value.replace(/(.{4})/g, '$1 ').trim()
-                  }));
-                }}
-                inputMode="numeric"
-                autoComplete="off"
+                onChange={handlePaymentChange}
                 required
               />
             </div>
 
-            <div className="payment-card-grid">
-              <div className="checkout-field">
-                <label htmlFor="expiryDate">Expiry Date</label>
-
-                <input
-                  id="expiryDate"
-                  name="expiryDate"
-                  type="text"
-                  placeholder="MM/YY"
-                  maxLength="5"
-                  value={payment.expiryDate}
-                  onChange={(event) => {
-                    let value = event.target.value.replace(/\D/g, '');
-
-                    if (value.length > 2) {
-                      value = value.slice(0, 2) + '/' + value.slice(2, 4);
-                    }
-
-                    setPayment((previous) => ({
-                      ...previous,
-                      expiryDate: value
-                    }));
-                  }}
-                  autoComplete="off"
-                  pattern="(0[1-9]|1[0-2])\/[0-9]{2}"
-                  required
-                />
-              </div>
-
-              <div className="checkout-field">
-                <label htmlFor="cvv">CVV</label>
-
-                <input
-                  id="cvv"
-                  name="cvv"
-                  type="password"
-                  placeholder="123"
-                  maxLength="4"
-                  value={payment.cvv}
-                  onChange={(event) => {
-                    const value = event.target.value
-                      .replace(/\D/g, '')
-                      .slice(0, 4);
-
-                    setPayment((previous) => ({
-                      ...previous,
-                      cvv: value
-                    }));
-                  }}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  required
-                />
-              </div>
+            <div className="checkout-field">
+              <label htmlFor="expiryDate">Expiry Date</label>
+              <input
+                id="expiryDate"
+                name="expiryDate"
+                type="text"
+                placeholder="MM/YY"
+                maxLength="5"
+                value={payment.expiryDate}
+                onChange={handlePaymentChange}
+                required
+              />
             </div>
 
-            <p className="payment-note">
-              Note: This is a demo checkout.
+            <div className="checkout-field">
+              <label htmlFor="cvv">CVV</label>
+              <input
+                id="cvv"
+                name="cvv"
+                type="password"
+                inputMode="numeric"
+                maxLength="4"
+                placeholder="123"
+                value={payment.cvv}
+                onChange={handlePaymentChange}
+                required
+              />
+            </div>
+
+            <p>
+              This is a demonstration checkout.
+              Do not enter real payment card details.
             </p>
           </section>
+
         </div>
 
         {error && (
