@@ -1,8 +1,11 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './Shop.css';
 
-const products = [
+const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+
+// Original 8 products - kept unchanged
+const originalProducts = [
   {
     brand: 'Miu Miu',
     name: 'Miu Miu Cotton fleece zipper jacket',
@@ -69,33 +72,134 @@ const categories = [
   'Accessories'
 ];
 
+// Normalize names so capitalization and punctuation
+// do not cause duplicate products.
+const normalizeText = (value) => {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+};
+
 function Shop() {
   const initialCategory = new URLSearchParams(
     window.location.search
   ).get('category') || 'All Products';
 
   const [selectedCategory, setSelectedCategory] = useState(
-    categories.includes(initialCategory) ? initialCategory : 'All Products'
+    categories.includes(initialCategory)
+      ? initialCategory
+      : 'All Products'
   );
 
+  const [databaseProducts, setDatabaseProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  // Load products from MongoDB
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        setLoading(true);
+        setErrorMessage('');
+
+        const response = await fetch(`${API}/products`, {
+          cache: 'no-store'
+        });
+
+        if (!response.ok) {
+          throw new Error('Could not load products from the server.');
+        }
+
+        const result = await response.json();
+
+        console.log('Products from MongoDB:', result.data);
+
+        const products = Array.isArray(result.data)
+          ? result.data
+          : [];
+
+        const dbProducts = products
+          .filter(product =>
+            String(product.status || 'Available').toLowerCase() === 'available'
+          )
+          .map(product => ({
+            _id: product._id,
+            brand: product.brand || 'Unknown Brand',
+            name: product.title || 'Untitled Product',
+            price: `${Number(product.price || 0).toLocaleString('en-CA', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            })} CAD`,
+            image: product.image || '',
+            category: product.category || 'All Products'
+          }));
+
+        // Remove repeated MongoDB records by ID
+        const uniqueDatabaseProducts = Array.from(
+          new Map(
+            dbProducts.map(product => [product._id, product])
+          ).values()
+        );
+
+        setDatabaseProducts(uniqueDatabaseProducts);
+
+      } catch (error) {
+        console.error('Error loading MongoDB products:', error);
+        setErrorMessage(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProducts();
+  }, []);
+
+  // Remove MongoDB products that already exist
+  // in the original 8 hardcoded products.
+  const filteredDatabaseProducts = databaseProducts.filter(
+    dbProduct => {
+      return !originalProducts.some(originalProduct =>
+        normalizeText(originalProduct.brand) ===
+          normalizeText(dbProduct.brand) &&
+        normalizeText(originalProduct.name) ===
+          normalizeText(dbProduct.name)
+      );
+    }
+  );
+
+  // Show the original 8 products once,
+  // plus only new products from MongoDB.
+  const allProducts = [
+    ...originalProducts,
+    ...filteredDatabaseProducts
+  ];
+
+  // Filter by category
   const filteredProducts = selectedCategory === 'All Products'
-    ? products
-    : products.filter(
-        (product) => product.category === selectedCategory
+    ? allProducts
+    : allProducts.filter(
+        product => product.category === selectedCategory
       );
 
   return (
     <main className="shop-page">
+
       <section className="shop-heading">
         <h1>
           Discover <em>Luxury.</em>
         </h1>
-        <p>Explore pre-loved designer pieces and find your next favorite.</p>
+
+        <p>
+          Explore pre-loved designer pieces and find your next favorite.
+        </p>
       </section>
 
       <section className="shop-content">
+
         <nav className="shop-categories">
-          {categories.map((category) => (
+          {categories.map(category => (
             <button
               key={category}
               className={selectedCategory === category ? 'active' : ''}
@@ -107,15 +211,41 @@ function Shop() {
           ))}
         </nav>
 
+        {loading && (
+          <p>Loading products...</p>
+        )}
+
+        {errorMessage && (
+          <p role="alert">{errorMessage}</p>
+        )}
+
+        {!loading && filteredProducts.length === 0 && (
+          <p>No products found in this category.</p>
+        )}
+
         <div className="shop-products">
-          {filteredProducts.map((product) => (
+          {filteredProducts.map((product, index) => (
             <a
               href={`/product-details?brand=${encodeURIComponent(product.brand)}&name=${encodeURIComponent(product.name)}&price=${encodeURIComponent(product.price)}&image=${encodeURIComponent(product.image)}&category=${encodeURIComponent(product.category)}`}
               className="shop-product-card"
-              key={product.brand}
+              key={
+                product._id ||
+                `${product.brand}-${product.name}-${index}`
+              }
             >
+
               <div className="shop-product-image">
-                <img src={product.image} alt={product.name} />
+                {product.image ? (
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    onError={(event) => {
+                      event.currentTarget.style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  <span>Image not available</span>
+                )}
               </div>
 
               <div className="shop-product-info">
@@ -123,9 +253,11 @@ function Shop() {
                 <p>{product.name}</p>
                 <span>{product.price}</span>
               </div>
+
             </a>
           ))}
         </div>
+
       </section>
     </main>
   );
