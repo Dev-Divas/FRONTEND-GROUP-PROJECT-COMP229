@@ -5,9 +5,11 @@ import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetails from './pages/ProductDetails';
 import Login from './pages/Login';
+import Register from './pages/Register';  
 import MyAccount from './pages/MyAccount';
 import Checkout from './pages/Checkout';
 import ManageProducts from './pages/ManageProducts';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   const currentPath = window.location.pathname;
@@ -20,14 +22,16 @@ function App() {
         <Shop />
       ) : currentPath === '/product-details' ? (
         <ProductDetails />
-      ) : currentPath === '/login' || currentPath === '/register' ? (
+      ) : currentPath === '/login' ? (
         <Login />
+       ) : currentPath === '/register' ? (
+        <Register />                        
       ) : currentPath === '/my-account' ? (
-        <MyAccount />
+        <ProtectedRoute><MyAccount /></ProtectedRoute>      
       ) : currentPath === '/checkout' ? (
-        <Checkout />
+        <ProtectedRoute><Checkout /></ProtectedRoute>       
       ) : currentPath === '/manage-products' ? (
-        <ManageProducts />
+        <ProtectedRoute><ManageProducts /></ProtectedRoute> 
       ) : (
         <Home />
       )}
