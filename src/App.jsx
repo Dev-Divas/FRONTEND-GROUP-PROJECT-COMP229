@@ -1,6 +1,7 @@
 
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetails from './pages/ProductDetails';
@@ -11,11 +12,13 @@ import Checkout from './pages/Checkout';
 import ManageProducts from './pages/ManageProducts';
 import ProtectedRoute from './components/ProtectedRoute';
 
+import { AuthProvider } from './components/AuthContext';
+
 function App() {
   const currentPath = window.location.pathname;
 
   return (
-    <>
+    <AuthProvider>
       <Navbar />
 
       {currentPath === '/shop' ? (
@@ -37,7 +40,7 @@ function App() {
       )}
 
       <Footer />
-    </>
+    </AuthProvider>
   );
 }
 
