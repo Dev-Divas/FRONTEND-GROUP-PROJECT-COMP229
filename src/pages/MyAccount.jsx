@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '../components/AuthContext';
 import './MyAccount.css';
@@ -6,7 +5,7 @@ import './MyAccount.css';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 function MyAccount() {
-  const { user, logout } = useAuth();
+  const { user, logout, token, canManageProducts } = useAuth();
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,12 +16,10 @@ function MyAccount() {
 
     const fetchOrders = async () => {
       try {
-        const token = localStorage.getItem('refetch_token');
-
         const response = await fetch(`${API_URL}/orders/mine`, {
           headers: {
-            Authorization: `Bearer ${token}`
-          }
+            Authorization: `Bearer ${token || localStorage.getItem('refetch_token')}`,
+          },
         });
 
         const result = await response.json();
@@ -32,12 +29,11 @@ function MyAccount() {
         }
 
         if (!ignore) {
-          setOrders(result.data || []);
+          setOrders(result.data || result.orders || []);
         }
-
-      } catch (error) {
+      } catch (err) {
         if (!ignore) {
-          setError(error.message);
+          setOrders([]);
         }
       } finally {
         if (!ignore) {
@@ -51,7 +47,7 @@ function MyAccount() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [token]);
 
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString();
@@ -60,7 +56,6 @@ function MyAccount() {
   return (
     <main className="my-account-page">
 
-      {/* Account Header */}
       <section className="account-header">
         <div>
           <h1>My Account</h1>
@@ -68,20 +63,19 @@ function MyAccount() {
         </div>
 
         <div>
-          <a href="/manage-products" className="add-product-button">
-            + ADD PRODUCT
-          </a>
+          {canManageProducts && (
+            <a href="/manage-products" className="add-product-button">
+              + ADD PRODUCT
+            </a>
+          )}
 
-<button
-  type="button"
-  className="add-product-button"
-  onClick={() => {
-    logout();
-    window.location.href = '/login';
-  }}
->
-  LOGOUT
-</button>
+          <button
+            type="button"
+            className="add-product-button"
+            onClick={logout}
+          >
+            LOGOUT
+          </button>
         </div>
       </section>
 
