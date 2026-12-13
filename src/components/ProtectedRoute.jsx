@@ -1,9 +1,12 @@
 import { useAuth } from './AuthContext';
 
-export default function ProtectedRoute({ children, sellerOnly = false }) {
+export default function ProtectedRoute({
+  children,
+  sellerOnly = false
+}) {
   const { token, loading, canManageProducts } = useAuth();
 
-  if (loading) return null;                               
+  if (loading) return null;
 
   if (!token) {
     window.location.href = '/login';
