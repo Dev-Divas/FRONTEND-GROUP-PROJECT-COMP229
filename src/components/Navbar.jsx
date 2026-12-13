@@ -1,7 +1,9 @@
-
 import './Navbar.css';
+import { useAuth } from './AuthContext';
 
 function Navbar() {
+  const { token, user, logout, canManageProducts } = useAuth();
+
   return (
     <nav className="navbar">
       <a href="/" className="navbar-logo">
@@ -23,7 +25,25 @@ function Navbar() {
           </div>
         </div>
 
-        <a href="/login">Login</a>
+        {token ? (
+          <>
+            {canManageProducts && (
+              <a href="/manage-products">Manage Products</a>
+            )}
+            <a href="/my-account">{user?.username || 'My Account'}</a>
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                logout();
+              }}
+            >
+              Logout
+            </a>
+          </>
+        ) : (
+          <a href="/login">Login</a>
+        )}
       </div>
     </nav>
   );
