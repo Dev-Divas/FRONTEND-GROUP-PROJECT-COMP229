@@ -79,6 +79,9 @@ function MyAccount() {
         </div>
       </section>
 
+
+
+      {/* My Orders */}
       <section className="my-orders-section">
         <h2>My Orders</h2>
 

@@ -1,485 +1,593 @@
 
-import { useEffect, useState } from 'react';
-import { useAuth } from '../components/AuthContext';
+import { useState, useEffect } from 'react';
 import './ManageProducts.css';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+// Backend API URL.
+const API_URL = 'http://localhost:3000/api/products';
 
+// Default product form values.
 const emptyProduct = {
-    name: '',
-    brand: '',
-    category: '',
-    size: '',
-    price: '',
-    condition: '',
-    description: '',
-    image: '',
-    availableFrom: '',
-    expiryDate: ''
+  title: '',
+  brand: '',
+  category: '',
+  subcategory: '',
+  size: '',
+  price: '',
+  condition: '',
+  description: '',
+  image: '',
+  availableFrom: '',
+  expiryDate: ''
 };
 
 function ManageProducts() {
-    const { token } = useAuth();
+  const [products, setProducts] = useState([]);
+  const [formData, setFormData] = useState(emptyProduct);
+  const [editingId, setEditingId] = useState(null);
 
-    const [products, setProducts] = useState([]);
-    const [formData, setFormData] = useState({ ...emptyProduct });
-    const [editingId, setEditingId] = useState(null);
-    const [message, setMessage] = useState('');
-    const [loading, setLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
 
-    // API request
-    const apiRequest = async (path, options = {}) => {
-        if (!token) {
-            throw new Error('Please log in before managing products.');
+  // Retrieves the JWT token from browser storage.
+// Retrieves the JWT token from browser storage.
+const getToken = () => {
+    return localStorage.getItem('refetch_token');
+};
+
+  // Retrieves products belonging to the logged-in seller.
+  const fetchMyProducts = async () => {
+    try {
+      setLoading(true);
+      setError('');
+
+      const token = getToken();
+
+      if (!token) {
+        throw new Error('Please log in to manage your products.');
+      }
+
+      const response = await fetch(`${API_URL}/mine`, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
+      });
 
-        const response = await fetch(`${API}${path}`, {
-            ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-                ...options.headers
-            }
-        });
+      const result = await response.json();
 
-        const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.message || 'Unable to retrieve products.');
+      }
 
-        if (!response.ok) {
-            throw new Error(data.message || 'Something went wrong.');
+      const formattedProducts = result.data.map((product) => ({
+        id: product._id,
+        title: product.title,
+        brand: product.brand,
+        category: product.category,
+        subcategory: product.subcategory,
+        size: product.size,
+        price: product.price,
+        condition: product.condition,
+        description: product.description,
+        image: product.image,
+        availableFrom: product.availableFrom
+          ? product.availableFrom.substring(0, 10)
+          : '',
+        expiryDate: product.expiryDate
+          ? product.expiryDate.substring(0, 10)
+          : '',
+        status: product.status
+      }));
+
+      setProducts(formattedProducts);
+
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Loads seller products when the page opens.
+  useEffect(() => {
+    fetchMyProducts();
+  }, []);
+
+  // Updates form values.
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value
+    }));
+  };
+
+  // Creates a product or updates an existing product.
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    try {
+      setSaving(true);
+      setError('');
+      setMessage('');
+
+      const token = getToken();
+
+      if (!token) {
+        throw new Error('Please log in before adding a product.');
+      }
+
+      if (
+        formData.expiryDate &&
+        formData.availableFrom &&
+        formData.expiryDate < formData.availableFrom
+      ) {
+        throw new Error('Expiry date cannot be before the available date.');
+      }
+
+      const productData = {
+        title: formData.title,
+        brand: formData.brand,
+        category: formData.category,
+        subcategory: formData.subcategory,
+        size: formData.size,
+        price: Number(formData.price),
+        condition: formData.condition,
+        description: formData.description,
+        image: formData.image,
+        availableFrom: formData.availableFrom,
+        expiryDate: formData.expiryDate || null
+      };
+
+      const url = editingId
+        ? `${API_URL}/${editingId}`
+        : API_URL;
+
+      const response = await fetch(url, {
+        method: editingId ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(productData)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Unable to save product.');
+      }
+
+      setMessage(
+        editingId
+          ? 'Product updated successfully!'
+          : 'Product added successfully!'
+      );
+
+      setFormData(emptyProduct);
+      setEditingId(null);
+
+      await fetchMyProducts();
+
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Loads a product into the form for editing.
+  const handleEdit = (product) => {
+    setFormData({
+      title: product.title,
+      brand: product.brand,
+      category: product.category,
+      subcategory: product.subcategory,
+      size: product.size,
+      price: product.price,
+      condition: product.condition,
+      description: product.description,
+      image: product.image,
+      availableFrom: product.availableFrom,
+      expiryDate: product.expiryDate
+    });
+
+    setEditingId(product.id);
+    setMessage('');
+    setError('');
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
+
+  // Changes product status instead of deleting the record.
+  const handleDeactivate = async (product) => {
+    try {
+      setError('');
+      setMessage('');
+
+      const token = getToken();
+
+      if (!token) {
+        throw new Error('Please log in first.');
+      }
+
+      const response = await fetch(
+        `${API_URL}/${product.id}/disable`,
+        {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
         }
+      );
 
-        return data;
-    };
+      const result = await response.json();
 
-    // Load seller products
-    const loadProducts = async () => {
-        try {
-            const data = await apiRequest('/products/mine');
-            setProducts(data.data || []);
-        } catch (error) {
-            setMessage(error.message);
-        } finally {
-            setLoading(false);
-        }
-    };
+      if (!response.ok) {
+        throw new Error(result.message || 'Unable to deactivate product.');
+      }
 
-    useEffect(() => {
-        if (token) {
-            setLoading(true);
-            loadProducts();
-        } else {
-            setProducts([]);
-            setMessage('Please log in before managing products.');
-            setLoading(false);
-        }
-    }, [token]);
+      setMessage('Product deactivated successfully.');
 
-    // Handle form changes
-    const handleChange = (event) => {
-        const { name, value } = event.target;
+      await fetchMyProducts();
 
-        setFormData((previous) => ({
-            ...previous,
-            [name]: value
-        }));
-    };
+    } catch (error) {
+      setError(error.message);
+    }
+  };
 
-    // Add or update product
-    const handleSubmit = async (event) => {
-        event.preventDefault();
-        setMessage('');
+  // Cancels editing and resets the form.
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setFormData(emptyProduct);
+    setError('');
+    setMessage('');
+  };
 
-        if (!token) {
-            setMessage('Please log in before adding a product.');
-            return;
-        }
+  // Reactivates a previously disabled product.
+  const handleReactivate = async (product) => {
+    try {
+      setError('');
+      setMessage('');
 
-        try {
-            setSaving(true);
+      const token = getToken();
 
-            const productData = {
-                title: formData.name.trim(),
-                brand: formData.brand.trim(),
-                category: formData.category,
-                size: formData.size.trim(),
-                price: Number(formData.price),
-                condition: formData.condition,
-                description: formData.description.trim(),
-                image: formData.image.trim(),
-                availableFrom: formData.availableFrom,
-                expiryDate: formData.expiryDate || null
-            };
+      const response = await fetch(`${API_URL}/${product.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          status: 'Available'
+        })
+      });
 
-            if (editingId) {
-                await apiRequest(`/products/${editingId}`, {
-                    method: 'PUT',
-                    body: JSON.stringify(productData)
-                });
+      const result = await response.json();
 
-                setMessage('Product updated successfully.');
-            } else {
-                await apiRequest('/products', {
-                    method: 'POST',
-                    body: JSON.stringify(productData)
-                });
+      if (!response.ok) {
+        throw new Error(result.message || 'Unable to reactivate product.');
+      }
 
-                setMessage('Product added successfully.');
-            }
+      setMessage('Product reactivated successfully.');
 
-            setFormData({ ...emptyProduct });
-            setEditingId(null);
+      await fetchMyProducts();
 
-            await loadProducts();
+    } catch (error) {
+      setError(error.message);
+    }
+  };
 
-        } catch (error) {
-            setMessage(error.message);
-        } finally {
-            setSaving(false);
-        }
-    };
+  return (
+    <main className="manage-products-page">
 
-    // Edit product
-    const handleEdit = (product) => {
-        setFormData({
-            name: product.title || '',
-            brand: product.brand || '',
-            category: product.category || '',
-            size: product.size || '',
-            price: product.price ?? '',
-            condition: product.condition || '',
-            description: product.description || '',
-            image: product.image || '',
-            availableFrom: product.availableFrom
-                ? new Date(product.availableFrom).toISOString().substring(0, 10)
-                : '',
-            expiryDate: product.expiryDate
-                ? new Date(product.expiryDate).toISOString().substring(0, 10)
-                : ''
-        });
+      {/* Page heading */}
+      <header className="manage-products-header">
+        <h1>Manage My Products</h1>
+        <p>Give your luxury pieces a new home with REFETCH.</p>
+      </header>
 
-        setEditingId(product._id);
-        setMessage('');
+      {/* Feedback messages */}
+      {error && (
+        <p className="manage-error">{error}</p>
+      )}
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+      {message && (
+        <p className="manage-success">{message}</p>
+      )}
 
-    // Deactivate product
-    const handleDeactivate = async (id) => {
-        if (!window.confirm('Are you sure you want to deactivate this product?')) {
-            return;
-        }
+      {/* Product creation and editing form */}
+      <section className="product-form-section">
+        <h2>{editingId ? 'Edit Product' : 'Add a New Product'}</h2>
 
-        try {
-            setMessage('');
+        <p className="manage-section-description">
+          Enter the details of the item you want to sell.
+        </p>
 
-            await apiRequest(`/products/${id}/disable`, {
-                method: 'PUT'
-            });
+        <form
+          className="manage-product-form"
+          onSubmit={handleSubmit}
+        >
+          <div className="manage-form-grid">
 
-            setMessage('Product deactivated successfully.');
-            await loadProducts();
+            <div className="manage-field">
+              <label htmlFor="title">Product Name</label>
+              <input
+                id="title"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                placeholder="Enter product name"
+                required
+              />
+            </div>
 
-        } catch (error) {
-            setMessage(error.message);
-        }
-    };
+            <div className="manage-field">
+              <label htmlFor="brand">Brand</label>
+              <input
+                id="brand"
+                name="brand"
+                value={formData.brand}
+                onChange={handleChange}
+                placeholder="e.g. Chanel"
+                required
+              />
+            </div>
 
-    // Cancel editing
-    const handleCancelEdit = () => {
-        setEditingId(null);
-        setFormData({ ...emptyProduct });
-        setMessage('');
-    };
+            <div className="manage-field">
+              <label htmlFor="category">Category</label>
+              <select
+                id="category"
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select category</option>
+                <option value="Bags">Bags</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Shoes">Shoes</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
 
-    return (
-        <main className="manage-products-page">
+            <div className="manage-field">
+              <label htmlFor="subcategory">Subcategory</label>
+              <input
+                id="subcategory"
+                name="subcategory"
+                value={formData.subcategory}
+                onChange={handleChange}
+                placeholder="e.g. Handbags, Jackets, Sneakers"
+                required
+              />
+            </div>
 
-            <header className="manage-products-header">
-                <h1>Manage My Products</h1>
-                <p>Give your luxury pieces a new home with REFETCH.</p>
-            </header>
+            <div className="manage-field">
+              <label htmlFor="size">Size</label>
+              <input
+                id="size"
+                name="size"
+                value={formData.size}
+                onChange={handleChange}
+                placeholder="e.g. Medium, 38, One Size"
+                required
+              />
+            </div>
 
-            <section className="product-form-section">
+            <div className="manage-field">
+              <label htmlFor="price">Price (CAD)</label>
+              <input
+                id="price"
+                name="price"
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={formData.price}
+                onChange={handleChange}
+                placeholder="Enter price"
+                required
+              />
+            </div>
 
-                <h2>{editingId ? 'Edit Product' : 'Add a New Product'}</h2>
+            <div className="manage-field">
+              <label htmlFor="condition">Condition</label>
+              <select
+                id="condition"
+                name="condition"
+                value={formData.condition}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select condition</option>
+                <option value="New">New</option>
+                <option value="Like New">Like New</option>
+                <option value="Very Good">Very Good</option>
+                <option value="Good">Good</option>
+              </select>
+            </div>
 
-                <p className="manage-section-description">
-                    Enter the details of the item you want to sell.
-                </p>
+            <div className="manage-field">
+              <label htmlFor="image">Product Image URL</label>
+              <input
+                id="image"
+                name="image"
+                type="url"
+                value={formData.image}
+                onChange={handleChange}
+                placeholder="https://example.com/image.jpg"
+                required
+              />
+            </div>
 
-                {message && (
-                    <p role="status" aria-live="polite">
-                        {message}
-                    </p>
-                )}
+            <div className="manage-field">
+              <label htmlFor="availableFrom">Available From</label>
+              <input
+                id="availableFrom"
+                name="availableFrom"
+                type="date"
+                value={formData.availableFrom}
+                onChange={handleChange}
+                required
+              />
+            </div>
 
-                <form className="manage-product-form" onSubmit={handleSubmit}>
-                    <div className="manage-form-grid">
+            <div className="manage-field">
+              <label htmlFor="expiryDate">Expiry Date (Optional)</label>
+              <input
+                id="expiryDate"
+                name="expiryDate"
+                type="date"
+                min={formData.availableFrom || undefined}
+                value={formData.expiryDate}
+                onChange={handleChange}
+              />
+            </div>
 
-                        <div className="manage-field">
-                            <label htmlFor="name">Product Name</label>
-                            <input
-                                id="name"
-                                name="name"
-                                type="text"
-                                value={formData.name}
-                                onChange={handleChange}
-                                placeholder="Enter product name"
-                                required
-                            />
-                        </div>
+            <div className="manage-field full-width">
+              <label htmlFor="description">Description</label>
+              <textarea
+                id="description"
+                name="description"
+                rows="4"
+                value={formData.description}
+                onChange={handleChange}
+                placeholder="Describe your product..."
+                required
+              />
+            </div>
 
-                        <div className="manage-field">
-                            <label htmlFor="brand">Brand</label>
-                            <input
-                                id="brand"
-                                name="brand"
-                                type="text"
-                                value={formData.brand}
-                                onChange={handleChange}
-                                placeholder="e.g. Chanel"
-                                required
-                            />
-                        </div>
+          </div>
 
-                        <div className="manage-field">
-                            <label htmlFor="category">Category</label>
-                            <select
-                                id="category"
-                                name="category"
-                                value={formData.category}
-                                onChange={handleChange}
-                                required
-                            >
-                                <option value="">Select category</option>
-                                <option value="Bags">Bags</option>
-                                <option value="Clothing">Clothing</option>
-                                <option value="Shoes">Shoes</option>
-                                <option value="Accessories">Accessories</option>
-                            </select>
-                        </div>
+          <div className="manage-form-actions">
+            <button
+              type="submit"
+              className="manage-submit-button"
+              disabled={saving}
+            >
+              {saving
+                ? 'SAVING...'
+                : editingId
+                  ? 'SAVE CHANGES'
+                  : 'ADD PRODUCT'}
+            </button>
 
-                        <div className="manage-field">
-                            <label htmlFor="size">Size</label>
-                            <input
-                                id="size"
-                                name="size"
-                                type="text"
-                                value={formData.size}
-                                onChange={handleChange}
-                                placeholder="e.g. Medium, 38, One Size"
-                                required
-                            />
-                        </div>
+            {editingId && (
+              <button
+                type="button"
+                className="manage-cancel-button"
+                onClick={handleCancelEdit}
+              >
+                CANCEL
+              </button>
+            )}
+          </div>
+        </form>
+      </section>
 
-                        <div className="manage-field">
-                            <label htmlFor="price">Price (CAD)</label>
-                            <input
-                                id="price"
-                                name="price"
-                                type="number"
-                                min="0.01"
-                                step="0.01"
-                                value={formData.price}
-                                onChange={handleChange}
-                                placeholder="Enter price"
-                                required
-                            />
-                        </div>
+      {/* Seller product listings */}
+      <section className="my-products-section">
+        <h2>My Products</h2>
 
-                        <div className="manage-field">
-                            <label htmlFor="condition">Condition</label>
-                            <select
-                                id="condition"
-                                name="condition"
-                                value={formData.condition}
-                                onChange={handleChange}
-                                required
-                            >
-                                <option value="">Select condition</option>
-                                <option value="New">New</option>
-                                <option value="Like New">Like New</option>
-                                <option value="Very Good">Very Good</option>
-                                <option value="Good">Good</option>
-                            </select>
-                        </div>
+        <p className="manage-section-description">
+          View and manage your listed items.
+        </p>
 
-                        <div className="manage-field">
-                            <label htmlFor="image">Product Image URL</label>
-                            <input
-                                id="image"
-                                name="image"
-                                type="url"
-                                value={formData.image}
-                                onChange={handleChange}
-                                placeholder="https://example.com/image.jpg"
-                                required
-                            />
-                        </div>
+        {loading ? (
+          <p>Loading your products...</p>
+        ) : products.length === 0 ? (
+          <div className="manage-empty-state">
+            <p>You haven't listed any products yet.</p>
+            <span>Your listed items will appear here.</span>
+          </div>
+        ) : (
+          <div className="manage-products-list">
 
-                        <div className="manage-field">
-                            <label htmlFor="availableFrom">Available From</label>
-                            <input
-                                id="availableFrom"
-                                name="availableFrom"
-                                type="date"
-                                value={formData.availableFrom}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
+            {products.map((product) => (
+              <article
+                className="manage-product-card"
+                key={product.id}
+              >
 
-                        <div className="manage-field">
-                            <label htmlFor="expiryDate">Expiry Date (Optional)</label>
-                            <input
-                                id="expiryDate"
-                                name="expiryDate"
-                                type="date"
-                                min={formData.availableFrom || undefined}
-                                value={formData.expiryDate}
-                                onChange={handleChange}
-                            />
-                        </div>
+                <div className="manage-product-image">
+                  <img
+                    src={product.image}
+                    alt={product.title}
+                  />
+                </div>
 
-                        <div className="manage-field full-width">
-                            <label htmlFor="description">Description</label>
-                            <textarea
-                                id="description"
-                                name="description"
-                                value={formData.description}
-                                onChange={handleChange}
-                                placeholder="Describe your product..."
-                                rows="4"
-                                required
-                            />
-                        </div>
+                <div className="manage-product-info">
+                  <span className="manage-product-brand">
+                    {product.brand}
+                  </span>
 
-                    </div>
+                  <h3>{product.title}</h3>
 
-                    <div className="manage-form-actions">
-                        <button
-                            type="submit"
-                            className="manage-submit-button"
-                            disabled={saving || !token}
-                        >
-                            {saving
-                                ? 'SAVING...'
-                                : editingId
-                                    ? 'SAVE CHANGES'
-                                    : 'ADD PRODUCT'}
-                        </button>
+                  <p>
+                    {product.category} · {product.subcategory}
+                  </p>
 
-                        {editingId && (
-                            <button
-                                type="button"
-                                className="manage-cancel-button"
-                                onClick={handleCancelEdit}
-                            >
-                                CANCEL
-                            </button>
-                        )}
-                    </div>
-                </form>
-            </section>
+                  <p>
+                    Size: {product.size} · {product.condition}
+                  </p>
 
-            <section className="my-products-section">
+                  <strong>
+                    ${Number(product.price).toFixed(2)} CAD
+                  </strong>
 
-                <h2>My Products</h2>
+                  <span
+                    className={`manage-status ${
+                      product.status === 'Available'
+                        ? 'status-active'
+                        : 'status-inactive'
+                    }`}
+                  >
+                    {product.status}
+                  </span>
+                </div>
 
-                <p className="manage-section-description">
-                    View and manage your listed items.
-                </p>
+                <div className="manage-product-actions">
+                  <button
+                    type="button"
+                    className="manage-edit-button"
+                    onClick={() => handleEdit(product)}
+                  >
+                    EDIT
+                  </button>
 
-                {loading ? (
-                    <p>Loading products...</p>
-                ) : products.length === 0 ? (
-                    <div className="manage-empty-state">
-                        <p>You haven't listed any products yet.</p>
-                        <span>Your listed items will appear here.</span>
-                    </div>
-                ) : (
-                    <div className="manage-products-list">
+                  {product.status === 'Available' ? (
+                    <button
+                      type="button"
+                      className="manage-deactivate-button"
+                      onClick={() => handleDeactivate(product)}
+                    >
+                      DEACTIVATE
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="manage-edit-button"
+                      onClick={() => handleReactivate(product)}
+                    >
+                      REACTIVATE
+                    </button>
+                  )}
+                </div>
 
-                        {products.map((product) => (
-                            <article
-                                className="manage-product-card"
-                                key={product._id}
-                            >
-                                <div className="manage-product-image">
-                                    <img
-                                        src={product.image}
-                                        alt={product.title}
-                                    />
-                                </div>
+              </article>
+            ))}
 
-                                <div className="manage-product-info">
-                                    <span className="manage-product-brand">
-                                        {product.brand}
-                                    </span>
+          </div>
+        )}
+      </section>
 
-                                    <h3>{product.title}</h3>
-
-                                    <p>Category: {product.category || 'Not set'}</p>
-                                    <p>Size: {product.size}</p>
-                                    <p>{product.condition}</p>
-
-                                    <p>
-                                        Available From: {product.availableFrom
-                                            ? new Date(product.availableFrom).toLocaleDateString()
-                                            : 'Not set'}
-                                    </p>
-
-                                    <p>
-                                        Expiry Date: {product.expiryDate
-                                            ? new Date(product.expiryDate).toLocaleDateString()
-                                            : 'No expiry date'}
-                                    </p>
-
-                                    <strong>
-                                        ${Number(product.price).toFixed(2)} CAD
-                                    </strong>
-
-                                    <span
-                                        className={`manage-status ${
-                                            product.status === 'Available'
-                                                ? 'status-active'
-                                                : 'status-inactive'
-                                        }`}
-                                    >
-                                        {product.status}
-                                    </span>
-                                </div>
-
-                                <div className="manage-product-actions">
-                                    {product.status === 'Available' && (
-                                        <>
-                                            <button
-                                                type="button"
-                                                className="manage-edit-button"
-                                                onClick={() => handleEdit(product)}
-                                            >
-                                                EDIT
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                className="manage-deactivate-button"
-                                                onClick={() => handleDeactivate(product._id)}
-                                            >
-                                                DEACTIVATE
-                                            </button>
-                                        </>
-                                    )}
-                                </div>
-                            </article>
-                        ))}
-
-                    </div>
-                )}
-            </section>
-        </main>
-    );
+    </main>
+  );
 }
 
 export default ManageProducts;
