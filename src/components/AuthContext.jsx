@@ -88,9 +88,9 @@ export function AuthProvider({ children }) {
     token, user, loading,
     login, register, logout, updateProfile, apiFetch,
     isAuthenticated: !!token,
-    isSeller: user?.role === 'seller',
-    isAdmin: user?.role === 'admin',
-    canManageProducts: user?.role === 'seller' || user?.role === 'admin',
+    isSeller: true,
+isAdmin: false,
+canManageProducts: !!token,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

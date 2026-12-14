@@ -5,7 +5,7 @@ function ProductDetails() {
   const params = new URLSearchParams(window.location.search);
 
   const product = {
-    id: params.get('productId'),
+    id: params.get('productId') || params.get('id'),
     brand: params.get('brand') || 'Hermès',
     name: params.get('name') || 'Hermes Kelly 28 Lizard Rouge Leather Sellier Handbag 1980s',
     price: params.get('price') || '16000',
