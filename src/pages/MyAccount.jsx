@@ -5,11 +5,19 @@ import './MyAccount.css';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 function MyAccount() {
-  const { user, logout, token } = useAuth();
+  const { user, logout, token, updateProfile } = useAuth();
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Edit Profile
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [profileMessage, setProfileMessage] = useState('');
+  const [profileError, setProfileError] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -53,6 +61,36 @@ function MyAccount() {
     return new Date(date).toLocaleDateString();
   };
 
+  // Load current user information
+useEffect(() => {
+  setUsername(user?.username || '');
+  setEmail(user?.email || '');
+}, [user]);
+
+// Save profile changes
+const handleProfileUpdate = async (e) => {
+  e.preventDefault();
+
+  setProfileMessage('');
+  setProfileError('');
+  setSavingProfile(true);
+
+  try {
+    await updateProfile({
+      username,
+      email
+    });
+
+    setProfileMessage('Profile updated successfully!');
+    setEditingProfile(false);
+
+  } catch (err) {
+    setProfileError(err.message || 'Unable to update profile.');
+  } finally {
+    setSavingProfile(false);
+  }
+};
+
   return (
     <main className="my-account-page">
 
@@ -77,7 +115,80 @@ function MyAccount() {
         </div>
       </section>
 
+      {/* Edit Profile */}
+<section className="edit-profile-section">
+  <h2>My Profile</h2>
+  <p>Manage your account information.</p>
 
+  {!editingProfile ? (
+    <>
+      <p><strong>Username:</strong> {user?.username}</p>
+      <p><strong>Email:</strong> {user?.email}</p>
+
+      <button
+        type="button"
+        className="add-product-button"
+        onClick={() => {
+          setUsername(user?.username || '');
+          setEmail(user?.email || '');
+          setProfileMessage('');
+          setProfileError('');
+          setEditingProfile(true);
+        }}
+      >
+        EDIT PROFILE
+      </button>
+    </>
+  ) : (
+    <form onSubmit={handleProfileUpdate}>
+      <div>
+        <label htmlFor="profile-username">Username</label>
+        <input
+          id="profile-username"
+          type="text"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="profile-email">Email</label>
+        <input
+          id="profile-email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        className="add-product-button"
+        disabled={savingProfile}
+      >
+        {savingProfile ? 'SAVING...' : 'SAVE CHANGES'}
+      </button>
+
+      <button
+        type="button"
+        className="add-product-button"
+        onClick={() => {
+          setEditingProfile(false);
+          setProfileError('');
+          setUsername(user?.username || '');
+          setEmail(user?.email || '');
+        }}
+      >
+        CANCEL
+      </button>
+    </form>
+  )}
+
+  {profileMessage && <p>{profileMessage}</p>}
+  {profileError && <p>{profileError}</p>}
+</section>
 
       {/* My Orders */}
       <section className="my-orders-section">
