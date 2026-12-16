@@ -21,10 +21,10 @@
   color: #252525;
 }
 
-.account-header p {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 20px;
-  margin-top: 8px;
+.account-header > div:last-child {
+  display: flex;
+  gap: 20px;
+  align-items: center;
 }
 
 .add-product-button {

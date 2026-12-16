@@ -1,4 +1,3 @@
-
 import './ProductDetails.css';
 
 function ProductDetails() {

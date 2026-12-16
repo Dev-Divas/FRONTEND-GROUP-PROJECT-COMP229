@@ -43,6 +43,12 @@ function Home() {
   return (
     <main className="home">
 
+      {/* Entrupy */}
+          <section className="entrupy-section">
+            <h2>ENTRUPY</h2>
+            <span>CERTIFIED</span>
+          </section>
+
       {/* hero section */}
       <section className="hero">
         <div className="hero-content">

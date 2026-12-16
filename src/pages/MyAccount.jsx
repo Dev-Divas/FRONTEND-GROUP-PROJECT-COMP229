@@ -5,7 +5,7 @@ import './MyAccount.css';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 function MyAccount() {
-  const { user, logout, token, canManageProducts } = useAuth();
+  const { user, logout, token } = useAuth();
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -63,11 +63,9 @@ function MyAccount() {
         </div>
 
         <div>
-          {canManageProducts && (
-            <a href="/manage-products" className="add-product-button">
-              + ADD PRODUCT
-            </a>
-          )}
+          <a href="/manage-products" className="add-product-button">
+            + ADD PRODUCT
+          </a>
 
           <button
             type="button"

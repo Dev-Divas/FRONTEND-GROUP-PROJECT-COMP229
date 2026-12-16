@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../components/AuthContext';
 import './Checkout.css';
 
-const API_URL = 'http://localhost:3000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 const emptyShipping = {
   fullName: '',
@@ -261,10 +261,6 @@ function Checkout() {
           <section className="payment-section">
             <h2>Payment Method</h2>
 
-            <p>
-              Enter demo payment information to complete your order.
-              No real payment will be processed.
-            </p>
 
             <div className="checkout-field">
               <label htmlFor="cardholderName">Cardholder Name</label>

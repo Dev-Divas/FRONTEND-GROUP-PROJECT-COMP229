@@ -158,23 +158,32 @@ function Shop() {
 
   // Remove MongoDB products that already exist
   // in the original 8 hardcoded products.
-  const filteredDatabaseProducts = databaseProducts.filter(
-    dbProduct => {
-      return !originalProducts.some(originalProduct =>
-        normalizeText(originalProduct.brand) ===
-          normalizeText(dbProduct.brand) &&
-        normalizeText(originalProduct.name) ===
-          normalizeText(dbProduct.name)
-      );
-    }
+  // Add MongoDB IDs to the original 8 products
+const originalProductsWithIds = originalProducts.map(originalProduct => {
+  const matchingProduct = databaseProducts.find(dbProduct =>
+    normalizeText(dbProduct.brand) === normalizeText(originalProduct.brand) &&
+    normalizeText(dbProduct.name) === normalizeText(originalProduct.name)
   );
 
-  // Show the original 8 products once,
-  // plus only new products from MongoDB.
-  const allProducts = [
-    ...originalProducts,
-    ...filteredDatabaseProducts
-  ];
+  return {
+    ...originalProduct,
+    _id: matchingProduct?._id
+  };
+});
+
+// Keep only new products from MongoDB
+const filteredDatabaseProducts = databaseProducts.filter(dbProduct =>
+  !originalProducts.some(originalProduct =>
+    normalizeText(originalProduct.brand) === normalizeText(dbProduct.brand) &&
+    normalizeText(originalProduct.name) === normalizeText(dbProduct.name)
+  )
+);
+
+// Show the original 8 products plus new database products
+const allProducts = [
+  ...originalProductsWithIds,
+  ...filteredDatabaseProducts
+];
 
   // Filter by category
   const filteredProducts = selectedCategory === 'All Products'
@@ -226,7 +235,7 @@ function Shop() {
         <div className="shop-products">
           {filteredProducts.map((product, index) => (
             <a
-              href={`/product-details?brand=${encodeURIComponent(product.brand)}&name=${encodeURIComponent(product.name)}&price=${encodeURIComponent(product.price)}&image=${encodeURIComponent(product.image)}&category=${encodeURIComponent(product.category)}`}
+              href={`/product-details?productId=${encodeURIComponent(product._id || '')}&brand=${encodeURIComponent(product.brand)}&name=${encodeURIComponent(product.name)}&price=${encodeURIComponent(product.price)}&image=${encodeURIComponent(product.image)}&category=${encodeURIComponent(product.category)}`}
               className="shop-product-card"
               key={
                 product._id ||

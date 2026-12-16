@@ -11,6 +11,7 @@
   grid-template-columns: 1fr 1fr;
   align-items: start;
   gap: 40px;
+  margin-top: -50px;
 }
 
 .hero-content {
@@ -50,8 +51,8 @@
 }
 
 .hero-image img {
-  width: 280px;
-  height: 376px;
+  width: 350px;
+  height: 450px;
   object-fit: cover;
 }
 
@@ -231,4 +232,25 @@
   .sell-section {
     padding: 35px 25px 45px;
   }
+}
+
+.entrupy-section {
+  background-color: #f0ece5;
+  width: 125px;
+  padding: 7px 10px;
+  margin: 30px 0 0 5%;
+  text-align: center;
+}
+
+.entrupy-section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.entrupy-section span {
+  font-size: 7px;
+  letter-spacing: 2px;
+  color: #5a1f2b;
 }
