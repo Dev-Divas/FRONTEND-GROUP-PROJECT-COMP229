@@ -142,8 +142,8 @@ const getToken = () => {
       };
 
       const url = editingId
-        ? `${API_URL}/${editingId}`
-        : API_URL;
+        ? `${API_URL}/products/${editingId}`
+        : `${API_URL}/products`;
 
       const response = await fetch(url, {
         method: editingId ? 'PUT' : 'POST',
@@ -217,7 +217,7 @@ const getToken = () => {
       }
 
       const response = await fetch(
-        `${API_URL}/${product.id}/disable`,
+        `${API_URL}/products/${product.id}/disable`,
         {
           method: 'PUT',
           headers: {
@@ -257,7 +257,7 @@ const getToken = () => {
 
       const token = getToken();
 
-      const response = await fetch(`${API_URL}/${product.id}`, {
+      const response = await fetch(`${API_URL}/products/${product.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
