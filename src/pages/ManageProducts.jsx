@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import './ManageProducts.css';
 
 // Backend API URL.
-const API_URL = 'http://localhost:3000/api/products';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 // Default product form values.
 const emptyProduct = {
