@@ -48,7 +48,7 @@ const getToken = () => {
         throw new Error('Please log in to manage your products.');
       }
 
-      const response = await fetch(`${API_URL}/mine`, {
+      const response = await fetch(`${API_URL}/products/mine`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
